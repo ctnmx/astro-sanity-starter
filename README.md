@@ -114,3 +114,42 @@ Here are a few suggestions on what to do next if you're new to Netlify Visual Ed
 ## Support
 
 If you get stuck along the way, get help in our [support forums](https://answers.netlify.com/).
+
+## MVP “Produit spécial” (packs randonnée)
+
+### Accès
+
+- Mode drawer (par défaut): `/produit-special`
+- Mode page dédiée (flag): `/produit-special?mode=page`
+- Route dédiée configurateur page: `/produit-special/configurateur?offer=starter`
+
+### Lancer le MVP
+
+```bash
+npm run dev
+```
+
+Puis ouvrez une des URL ci-dessus.
+
+### Où modifier les données
+
+- Produits Zooms/Coffrets, offres, images, prix, textes promo, variant IDs: `src/data/special-product-data.ts`
+- Règles de livraison et logique de validation/sélection: `src/utils/special-product.ts`
+- Adaptateurs panier (`MockCartAdapter` et `ShopifyAjaxCartAdapter`): `src/utils/cart-adapters.ts`
+
+### Brancher au vrai panier Shopify
+
+Le code utilise une interface `addToCart(payload)` commune.
+
+- En mode Shopify, l’adapter `ShopifyAjaxCartAdapter` poste sur `POST /cart/add.js` avec:
+  - `id`: le variant ID du pack
+  - `quantity`: 1
+  - `properties`: `offer_code`, `zoom_1`, `zoom_2`, `coffret`, etc.
+- Par défaut, le projet est prêt en mock out-of-the-box (`MockCartAdapter`) et affiche les lignes ajoutées à l’écran.
+- Pour basculer côté front sur Shopify:
+
+```js
+window.CART_ADAPTER = 'shopify';
+```
+
+à définir avant l’initialisation du script du configurateur.

@@ -1,0 +1,64 @@
+---
+import { COFFRETS, OFFERS, ZOOMS } from '@data/special-product-data';
+import appScript from '../../scripts/special-product-app.ts?url';
+import SpecialProductStyles from './SpecialProductStyles.astro';
+
+interface Props {
+    mode: 'drawer' | 'page';
+    initialOffer?: string;
+}
+
+const { mode, initialOffer = 'starter' } = Astro.props;
+const cardOffers = OFFERS.filter((offer) => ['zoom-solo', 'starter', 'explorer'].includes(offer.code));
+---
+
+<SpecialProductStyles />
+
+<section
+    class="special-page"
+    id="special-product-app"
+    data-mode={mode}
+    data-initial-offer={initialOffer}
+    data-offers={JSON.stringify(OFFERS)}
+    data-zooms={JSON.stringify(ZOOMS)}
+    data-coffrets={JSON.stringify(COFFRETS)}
+>
+    <div class="promo-chip">Promo limitée • Paniers élevés : livraison gratuite</div>
+    <h1 class="text-3xl font-bold mb-2">Produit spécial randonnée</h1>
+    <p class="mb-6">Sélectionnez votre formule en cartes ci-dessous puis personnalisez votre pack.</p>
+
+    <div class="offer-grid mb-6">
+        {cardOffers.map((offer) => (
+            <button class="offer-card" data-offer-card={offer.code}>
+                <img src={offer.image} alt={offer.cardTitle} loading="lazy" />
+                <div class="offer-card-body">
+                    <p class="font-bold text-lg">{offer.cardTitle}</p>
+                    <p>{offer.cardDescription}</p>
+                    {offer.packPrice > 20 && <p class="mt-2 font-semibold">À partir de {offer.packPrice}€</p>}
+                </div>
+            </button>
+        ))}
+    </div>
+
+    <div id="config-page-shell" class="config-shell" hidden={mode !== 'page'}></div>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true">
+        <aside
+            id="drawer-panel"
+            class="drawer-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="config-title"
+            tabindex="-1"
+        ></aside>
+    </div>
+
+    <div id="mock-cart-result" class="config-shell mt-4">
+        <h2 class="font-semibold">Mock cart (MVP)</h2>
+        <pre id="mock-cart-output">Aucun article dans le mock cart.</pre>
+    </div>
+
+    <div class="toast" id="add-toast"></div>
+</section>
+
+<script type="module" src={appScript}></script>
