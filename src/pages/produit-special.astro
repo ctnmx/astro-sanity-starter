@@ -1,0 +1,19 @@
+---
+import '../styles/globals.css';
+import SpecialProductApp from '@components/special-product/SpecialProductApp.astro';
+
+const mode = ((Astro.url.searchParams.get('mode') as 'drawer' | 'page') || 'drawer');
+const initialOffer = Astro.url.searchParams.get('offer') || 'starter';
+---
+
+<!doctype html>
+<html lang="fr" data-theme="light">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Produit spécial randonnée</title>
+    </head>
+    <body>
+        <SpecialProductApp mode={mode} initialOffer={initialOffer} />
+    </body>
+</html>
